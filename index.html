@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hema Mainframe Access | Critical</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --hacker-green: #00ff41;
+            --hacker-red: #ff0000;
+            --bg-black: #050505;
+        }
+
+        body {
+            background-color: var(--bg-black);
+            color: var(--hacker-green);
+            font-family: 'Share Tech Mono', monospace;
+            margin: 0;
+            overflow: hidden; /* عشان الكود ميعملش سكرول بار */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* شاشة البصمة (نفس القديمة) */
+        #scanner-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .fingerprint {
+            width: 120px;
+            height: 120px;
+            border: 3px solid var(--hacker-green);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 50px;
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.5);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 10px var(--hacker-green); }
+            50% { box-shadow: 0 0 40px var(--hacker-green); }
+            100% { box-shadow: 0 0 10px var(--hacker-green); }
+        }
+
+        /* الشاشة الرئيسية "العملاقة" */
+        .main-terminal {
+            width: 98%;
+            height: 95vh;
+            background: black;
+            border: 2px solid var(--hacker-green);
+            display: none;
+            flex-direction: column;
+            padding: 10px;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        /* حاوية الأكواد اللي بتجري (Matrix Effect) */
+        .code-matrix-wall {
+            flex: 1;
+            overflow: hidden; /* أهم سطر عشان الكود يبان بيجري وميطلعش بره */
+            font-size: 12px; /* نصغر الخط عشان يشيل كود أكتر */
+            line-height: 1.2;
+            opacity: 0.8;
+            color: rgba(0, 255, 65, 0.7);
+        }
+
+        /* التنبيه الأحمر */
+        .critical-alert {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 0, 0, 0.9);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            font-size: 30px;
+            font-weight: bold;
+            text-align: center;
+            display: none; /* هيظهر بالجافا سكريبت */
+            z-index: 100;
+            border: 5px solid white;
+            box-shadow: 0 0 50px red;
+            animation: critical-blink 0.3s infinite;
+        }
+
+        @keyframes critical-blink {
+            50% { opacity: 0; }
+        }
+
+        /* شريط التقدم */
+        .status-bar {
+            background: rgba(0, 255, 65, 0.1);
+            padding: 10px;
+            border-top: 1px solid var(--hacker-green);
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="scanner-overlay">
+        <div class="fingerprint" onclick="startMegaHack()">☝️</div>
+        <p style="color: var(--hacker-green); margin-top: 20px; font-size: 18px;">[إجراء أمني]: ضع البصمة لفك تشفير المحطة</p>
+    </div>
+
+    <div class="main-terminal" id="terminal">
+        <div id="code-wall" class="code-matrix-wall"></div>
+        
+        <div id="critical-popup" class="critical-alert">
+            SYSTEM BREACH<br>ACCESS GRANTED<br>HEMA IS IN CONTROL
+        </div>
+
+        <div class="status-bar">
+            <span>[TARGET: SYSTEM_MAINFRAME]</span>
+            <span id="hack-progress">جارٍ فحص البورتات...</span>
+            <span id="hack-percent">0%</span>
+        </div>
+    </div>
+
+    <script>
+        const codeWall = document.getElementById('code-wall');
+        const terminal = document.getElementById('terminal');
+        const overlay = document.getElementById('scanner-overlay');
+        const popup = document.getElementById('critical-popup');
+        const percent = document.getElementById('hack-percent');
+        const status = document.getElementById('hack-progress');
+
+        function startMegaHack() {
+            overlay.style.display = 'none';
+            terminal.style.display = 'flex';
+            
+            // 1. نبدأ تأثير شلال الكود (بيشتغل علطول ومبيوقفش)
+            setInterval(generateCodeLine, 30); // سريييييع جداً
+
+            // 2. نبدأ سيستم الاختراق
+            startHackingProcess();
+        }
+
+        // دالة توليد "سطور كود عملاقة وعشوائية" (الخلاصة هنا)
+        function generateCodeLine() {
+            // نولد سلسلة طويلة عشوائية (HEX, IPs, الرموز)
+            const randomHex = Math.random().toString(16).substring(2, 15).toUpperCase();
+            const randomIP = `${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
+            const randomSymbols = "><[](){}_@#$%^&*\|/+=:;".split('').sort(() => 0.5 - Math.random()).join('');
+            
+            // نجمع سطر طويل جداً
+            const longCodeLine = `0x${randomHex} | [${randomIP}] | [CORE_LOG]: ${randomHex}${randomSymbols} | STATUS: OK | INJECTING_${randomHex.substring(0,4)}...`;
+
+            // نضيف السطر للشاشة
+            const lineDiv = document.createElement('div');
+            lineDiv.textContent = longCodeLine;
+            codeWall.appendChild(lineDiv);
+
+            // أهم جزء: لو الكود زاد عن طاقة الشاشة، نشيل القديم عشان نحافظ على السرعة
+            if (codeWall.childNodes.length > 60) { // يظهر 60 سطر بس
+                codeWall.removeChild(codeWall.firstChild);
+            }
+        }
+
+        // سيستم الاختراق التدريجي مع التنبيه المرعب في الآخر
+        function startHackingProcess() {
+            let progress = 0;
+            const hackInterval = setInterval(() => {
+                if (progress < 100) {
+                    progress += Math.floor(Math.random() * 8);
+                    if (progress >= 100) {
+                        progress = 100;
+                        clearInterval(hackInterval);
+                        // نظهر التنبيه المرعب
+                        popup.style.display = 'block';
+                        status.textContent = "HACK COMPLETED ✅";
+                    } else {
+                        status.textContent = `Injecting payloads into main core...`;
+                    }
+                    percent.textContent = progress + "%";
+                }
+            }, 500); // تحديث كل نص ثانية
+        }
+    </script>
+    <div id="glitch-overlay" class="glitch-screen">
+    <div class="glitch-text">CRITICAL ERROR: SYSTEM_LOCK_v4.0</div>
+    <div class="glitch-sub">جارٍ تشفير ملفات النظام... لا تحاول الخروج</div>
+</div>
+
+<style>
+    /* ستايل شاشة التهنيج الوهمية */
+    .glitch-screen {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: #000;
+        z-index: 10000; /* فوق كل حاجة */
+        display: none; /* هتظهر بالتايمر */
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        color: #ff0000;
+        font-family: 'Share Tech Mono', monospace;
+        text-align: center;
+        animation: shake 0.1s infinite; /* اهتزاز الشاشة */
+    }
+
+    .glitch-text { font-size: 30px; font-weight: bold; text-shadow: 2px 2px #fff; }
+    .glitch-sub { font-size: 14px; margin-top: 10px; color: #fff; }
+
+    @keyframes shake {
+        0% { transform: translate(1px, 1px) rotate(0deg); }
+        20% { transform: translate(-1px, -2px) rotate(-1deg); }
+        40% { transform: translate(-3px, 0px) rotate(1deg); }
+        60% { transform: translate(3px, 2px) rotate(0deg); }
+        80% { transform: translate(-1px, -1px) rotate(1deg); }
+        100% { transform: translate(1px, -2px) rotate(-1deg); }
+    }
+</style>
+
+<script>
+    // الخدعة بتبدأ لما التحميل يوصل لـ 100%
+    // ضيف السطر ده جوه دالة startHackingProcess اللي عملناها المرة اللي فاتت
+    // أول ما الـ progress يوصل 100، استدعي دالة lockDevice()
+
+    function lockDevice() {
+        const glitch = document.getElementById('glitch-overlay');
+        glitch.style.display = 'flex';
+
+        // تفعيل وضع الشاشة الكاملة عشان الزراير تختفي
+        if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen();
+        }
+
+        // حركة الصياعة: منع الرجوع للخلف أو الخروج برسايل وهمية
+        window.onbeforeunload = function() {
+            return "تنبيه: محاولة الخروج ستؤدي لفقدان بيانات النظام!";
+        };
+
+        // نكرر رسايل التنبيه عشان تحس إن الموبايل تقيل
+        let alertsCount = 0;
+        const trap = setInterval(() => {
+            alert("⚠️ تنبيه أمني: جارٍ استكمال الاختراق... يرجى عدم لمس الشاشة");
+            alertsCount++;
+            if(alertsCount > 5) clearInterval(trap); // بعد 5 مرات نسيبها تعرف تخرج عشان متزهقش
+        }, 2000);
+    }
+
+    // عشان تشغلها أول ما يخلص، عدل الجزء بتاع الـ setInterval اللي في الكود القديم ليكون كدة:
+    /* if (progress >= 100) {
+        progress = 100;
+        clearInterval(hackInterval);
+        lockDevice(); // شغل الفخ هنا
+    }
+    */
+</script>
+<div id="lock-screen" class="fake-lock">
+    <div class="glitch-box">
+        <h1 class="blink-text">SYSTEM FAILURE</h1>
+        <p>RECOVERY IMPOSSIBLE</p>
+        <div class="loader"></div>
+        <p style="font-size: 12px; margin-top: 20px; color: #555;">UID: HEMA_ACCESS_GRANTED_2026</p>
+    </div>
+</div>
+
+<style>
+    /* ستايل الشاشة اللي "هتوقف" الموبايل */
+    .fake-lock {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: #000;
+        z-index: 99999;
+        display: none; /* هتظهر لما الهكر يخلص */
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        color: #ff0000;
+        font-family: 'Share Tech Mono', monospace;
+    }
+
+    .glitch-box {
+        text-align: center;
+        padding: 20px;
+        border: 2px solid #ff0000;
+        box-shadow: 0 0 50px #ff0000;
+    }
+
+    .blink-text { animation: blinker 0.2s linear infinite; }
+    @keyframes blinker { 50% { opacity: 0; } }
+
+    .loader {
+        border: 4px solid #111;
+        border-top: 4px solid #ff0000;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 20px auto;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+</style>
+
+<script>
+    // الدالة اللي هتعمل "القلبان" في الموبايل
+    function triggerVirus() {
+        // 1. إظهار شاشة الموت الحمراء
+        document.getElementById('lock-screen').style.display = 'flex';
+
+        // 2. تشغيل هزاز الموبايل (لو أندرويد) بيدي إيحاء بالخطر
+        if (navigator.vibrate) {
+            navigator.vibrate([500, 300, 500, 300, 1000]);
+        }
+
+        // 3. منع الخروج برسايل متكررة (الخدعة هنا)
+        let messages = [
+            "⚠️ خطأ فادح: إبراهيم (Hema) يتحكم الآن في الكاميرا",
+            "⚠️ تحذير: يتم الآن سحب صور الاستوديو...",
+            "⚠️ النظام ينهار... لا تحاول إغلاق الصفحة",
+            "🔒 تم قفل ملفات النظام بواسطة HEMA_VIRUS"
+        ];
+
+        let i = 0;
+        const trap = setInterval(() => {
+            alert(messages[i]);
+            i++;
+            if (i >= messages.length) {
+                i = 0; // يكرر الرسايل عشان تفتكر إنه مش راضي يقفل
+            }
+        }, 1500);
+
+        // 4. محاولة فتح الشاشة كاملة لإخفاء زراير التنقل
+        document.documentElement.requestFullscreen().catch(() => {});
+    }
+
+    // عشان تشغل الفخ ده، روح لكود الـ Progress اللي فات
+    // وأول ما يوصل 100%، استدعي دالة triggerVirus();
+</script>
+<div id="hacker-final-trap" class="ultimate-overlay">
+    <div class="glitch-content">
+        <h1 class="danger-text">DEVICE COMPROMISED</h1>
+        <div class="matrix-loader"></div>
+        <p class="status-msg">HEMA_VIRUS: EXTRACTING PRIVATE DATA... 89%</p>
+        <p class="warning-blink">⚠️ DO NOT POWER OFF ⚠️</p>
+    </div>
+</div>
+
+<style>
+    .ultimate-overlay {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: radial-gradient(circle, #200000 0%, #000 100%);
+        z-index: 999999;
+        display: none; /* هيظهر لما الهكر يخلص */
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        color: #00ff41;
+        font-family: 'Share Tech Mono', monospace;
+        cursor: none;
+    }
+
+    .glitch-content {
+        border: 2px solid #00ff41;
+        padding: 40px;
+        background: rgba(0,0,0,0.9);
+        box-shadow: 0 0 100px #ff0000;
+        text-align: center;
+    }
+
+    .danger-text { color: #ff0000; font-size: 25px; margin: 0; }
+    
+    .warning-blink {
+        color: #fff;
+        background: #ff0000;
+        padding: 5px 10px;
+        margin-top: 20px;
+        animation: fast-blink 0.2s infinite;
+    }
+
+    @keyframes fast-blink { 50% { opacity: 0; } }
+
+    .matrix-loader {
+        width: 100%;
+        height: 2px;
+        background: #111;
+        margin: 20px 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .matrix-loader::after {
+        content: '';
+        position: absolute;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: #00ff41;
+        animation: loading-bar 1s infinite;
+    }
+
+    @keyframes loading-bar { 100% { left: 100%; } }
+</style>
+
+<script>
+    function triggerHemaTrap() {
+        // 1. إظهار شاشة الرعب
+        document.getElementById('hacker-final-trap').style.display = 'flex';
+
+        // 2. تشغيل الهزاز بأقصى قوة (لو الموبايل بيدعم)
+        if (navigator.vibrate) {
+            navigator.vibrate([1000, 500, 1000, 500, 2000]);
+        }
+
+        // 3. منع الخروج عن طريق رسايل Alert بتطلع ورا بعض (ده اللي بيحسسها بالتهنيج)
+        const scaryMessages = [
+            "⚠️ تم اكتشاف محاولة خروج.. جارٍ قفل الأزرار!",
+            "⚠️ HEMA_SERVER: يتم الآن نقل ملفات الاستوديو لسيفر خارجي",
+            "⚠️ خطأ 404: الكاميرا تعمل الآن في الخلفية",
+            "⚠️ تحذير: البطارية ترتفع حرارتها بسبب ضغط الاختراق!",
+            "🔒 تم تشفير الموبايل بنجاح.. اطلب السماح من إبراهيم!"
+        ];
+
+        let m = 0;
+        // الفخ: كل ما تقفل رسالة تطلع التانية علطول
+        const sendAlert = () => {
+            if (m < scaryMessages.length) {
+                alert(scaryMessages[m]);
+                m++;
+                setTimeout(sendAlert, 100); // تطلع وراها فوراً
+            } else {
+                m = 0; // يرجع يكررهم تاني عشان ماتعرفش تطلع
+                sendAlert();
+            }
+        };
+
+        sendAlert();
+
+        // 4. محاولة كتم الصوت أو تشغيل صوت صفارة (اختياري)
+        // 5. جعل الصفحة شاشة كاملة إجبارياً
+        document.documentElement.requestFullscreen().catch(() => {});
+    }
+
+    // عشان تشغلها، حط السطر ده في آخر دالة الاختراق اللي عملناها قبل كدة:
+    // if (progress >= 100) { triggerHemaTrap(); }
+</script>
+</body>
+</html>
